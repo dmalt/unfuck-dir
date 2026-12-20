@@ -91,8 +91,10 @@ unfuck --undo --dry
 
 **Grouping Functions**:
 
-- `group::by_type()`: Groups files by extension using the static mapping
-- `group::by_date()`: Groups files by modification date (format: `dd-mm-yyyy`)
+- `group::by_type()`: Groups files by extension using the static mapping, and
+  folders by their contents (see below)
+- `group::by_date()`: Groups files by modification date (format: `dd-mm-yyyy`);
+  folders are skipped
 - Both return `HashMap<String, Vec<PathBuf>>` where key is folder name
 
 **Plan / execute / report** — the same three-step shape in both directions:
@@ -156,7 +158,19 @@ shortens `$HOME` to `~` and quotes the result. Do not print a `PathBuf` with
 
 ### Important Notes
 
-- Directories are skipped during grouping (only files are processed)
+- **Folders in `by_type`**: `get_dir_type` counts file types recursively and
+  returns the top type if it holds at least `DIR_TYPE_THRESH` (0.9) of the files.
+  A mixed, empty or unreadable folder gets `None`, and `by_type` sends it to
+  `Other`. `by_date` still skips folders.
+- **`DIR_TYPE_THRESH` must stay above 0.5**, which an inline `const { assert!(..) }`
+  in `get_dir_type` enforces at compile time. At or below 0.5, two types can tie
+  for the top, and `max_by_key` over a `HashMap` would pick the winner from the
+  map's randomized order, so the result could change between runs.
+- **`is_our_dir` guards against re-sorting category folders.** Without it, a
+  second run sees `Documents/` full of PDFs and tries to move it into itself.
+  Any new category name must be recognised there. `TYPE_TO_EXTS` and
+  `UNKNOWN_FILE_TYPE` cover it today. The regression test is
+  `group::tests::by_type::our_folders_not_grouped`.
 - `--dry` mode shows what would happen without actually moving files
 - File extension lookup is case-sensitive (extensions stored as lowercase)
 - Duplicate destinations are auto-renamed (`file__1.txt`) by `make_nonexistent_dst`
