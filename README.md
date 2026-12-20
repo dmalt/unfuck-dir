@@ -19,7 +19,7 @@ $ ls ~/Downloads
 holiday.jpg  notes.txt  report.pdf  setup.dmg  song.mp3
 
 $ unfuck
-Moved 5 file(s):
+Moved 5 item(s):
   Documents              2
   Apps                   1
   Images                 1

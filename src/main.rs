@@ -262,12 +262,12 @@ mod tests {
         println!("{report}");
         let mut rows = report.lines();
 
-        assert_eq!(rows.next(), Some("Moved 1 file(s):"));
+        assert_eq!(rows.next(), Some("Moved 1 item(s):"));
         let cols1: Vec<_> = rows.next().expect("row 1").split_whitespace().collect();
         assert_eq!(cols1, ["Documents", "1"]);
         assert_eq!(rows.next(), Some(""));
 
-        assert_eq!(rows.next(), Some("Failed to move 3 file(s):"));
+        assert_eq!(rows.next(), Some("Failed to move 3 item(s):"));
         let cols2: Vec<_> = rows.next().expect("row 2").split_whitespace().collect();
         assert_eq!(cols2, ["NotFound", "2"]);
         let cols3: Vec<_> = rows.next().expect("row 3").split_whitespace().collect();
@@ -283,7 +283,7 @@ mod tests {
         let report = RunOutcome { moves, folders }.report();
         let mut rows = report.lines();
 
-        assert_eq!(rows.next(), Some("Moved 1 file(s):"));
+        assert_eq!(rows.next(), Some("Moved 1 item(s):"));
         let cols1: Vec<_> = rows.next().expect("row 1").split_whitespace().collect();
         assert_eq!(cols1, ["Documents", "1"]);
         assert_eq!(

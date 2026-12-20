@@ -183,7 +183,7 @@ pub struct RunOutcome {
 impl RunOutcome {
     pub fn report(&self) -> String {
         let ok_moves = self.moves.iter().filter_map(|m| m.as_ref().ok());
-        let mut res = count_table("Moved", "file", ok_moves.map(|mv| mv.category.as_str()));
+        let mut res = count_table("Moved", "item", ok_moves.map(|mv| mv.category.as_str()));
 
         let folder_errors = self.folders.iter().filter_map(|r| r.as_ref().err());
         let folder_errors: Vec<_> = folder_errors
@@ -202,7 +202,7 @@ impl RunOutcome {
             .collect();
         if !move_errors.is_empty() {
             let move_errors = move_errors.iter().map(String::as_str);
-            let move_errors_table = count_table("Failed to move", "file", move_errors);
+            let move_errors_table = count_table("Failed to move", "item", move_errors);
             writeln!(res).expect("writing to a String cannot fail");
             write!(res, "{}", move_errors_table).expect("writing to a String cannot fail");
         }
@@ -314,7 +314,7 @@ impl RunPlan {
 
     pub fn report(&self) -> String {
         let categories = self.moves.iter().map(|mv| mv.category.as_str());
-        count_table("Would move", "file", categories)
+        count_table("Would move", "item", categories)
     }
 }
 

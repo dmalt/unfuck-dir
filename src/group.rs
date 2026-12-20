@@ -78,12 +78,14 @@ static EXT_TO_TYPE: sync::LazyLock<HashMap<&str, &str>> = sync::LazyLock::new(||
 });
 
 const UNKNOWN_FILE_TYPE: &str = "Other";
+const DIR_TYPE_THRESH: f32 = 0.9;
 
-fn get_file_type(ext: &str) -> String {
-    EXT_TO_TYPE
-        .get(ext)
-        .unwrap_or(&UNKNOWN_FILE_TYPE)
-        .to_string()
+fn get_file_type(path: &path::Path) -> Option<String> {
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_lowercase)?;
+    Some(EXT_TO_TYPE.get(ext.as_str())?.to_string())
 }
 
 pub fn format_type_to_exts() -> String {
@@ -105,6 +107,49 @@ pub fn format_type_to_exts() -> String {
     res
 }
 
+fn count_ftypes_into(dir: &path::Path, counts: &mut HashMap<String, usize>) -> io::Result<()> {
+    let files = fs::read_dir(dir)?;
+    for file in files {
+        let Ok(entry) = file else {
+            *counts.entry(UNKNOWN_FILE_TYPE.to_string()).or_default() += 1;
+            continue;
+        };
+        let path = entry.path();
+        if path.is_dir() {
+            count_ftypes_into(&path, counts)?;
+        } else if path.is_file() {
+            let ftype = get_file_type(&path).unwrap_or(UNKNOWN_FILE_TYPE.to_string());
+            *counts.entry(ftype).or_default() += 1;
+        } else {
+            *counts.entry(UNKNOWN_FILE_TYPE.to_string()).or_default() += 1;
+        }
+    }
+    Ok(())
+}
+
+fn get_dir_type(dir: &path::Path) -> Option<String> {
+    const {
+        assert!(
+            DIR_TYPE_THRESH > 0.5,
+            "ties would be decided by HashMap order"
+        )
+    };
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    count_ftypes_into(dir, &mut counts).ok()?;
+
+    let total: usize = counts.values().sum();
+    let (top_type, top_count) = counts.into_iter().max_by_key(|(_, c)| *c)?;
+    if top_type == UNKNOWN_FILE_TYPE || (top_count as f32) < (total as f32) * DIR_TYPE_THRESH {
+        return None;
+    }
+    Some(top_type)
+}
+
+fn is_our_dir(path: &path::Path) -> bool {
+    let fname = path.file_name().expect("read_dir entries have a file name");
+    fname == UNKNOWN_FILE_TYPE || TYPE_TO_EXTS.iter().any(|(t, _)| *t == fname)
+}
+
 /// Group files by the filetype
 pub fn by_type(files: impl Iterator<Item = fs::DirEntry>) -> HashMap<String, Vec<path::PathBuf>> {
     let mut files_by_type: HashMap<String, Vec<path::PathBuf>> = HashMap::new();
@@ -112,15 +157,14 @@ pub fn by_type(files: impl Iterator<Item = fs::DirEntry>) -> HashMap<String, Vec
     for file in files {
         let path = file.path();
 
-        if !path.is_file() {
+        let file_type = if path.is_dir() && !is_our_dir(&path) {
+            get_dir_type(&path).unwrap_or(UNKNOWN_FILE_TYPE.to_string())
+        } else if path.is_file() {
+            get_file_type(&path).unwrap_or(UNKNOWN_FILE_TYPE.to_string())
+        } else {
+            // we don't touch the unknown stuff as the minimally-invasive option.
             continue;
-        }
-        let ext = path
-            .extension()
-            .and_then(|e| e.to_str())
-            .unwrap_or("no_extension")
-            .to_lowercase();
-        let file_type = get_file_type(&ext);
+        };
         files_by_type.entry(file_type).or_default().push(path);
     }
     files_by_type

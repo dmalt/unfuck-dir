@@ -201,7 +201,7 @@ impl PendingUndo {
 
     pub fn report(&self) -> String {
         let categories = self.moves.iter().map(|r| r.mv.category.as_str());
-        count_table("Would revert", "file", categories)
+        count_table("Would revert", "item", categories)
     }
 
     pub fn capture(outcome: RunOutcome) -> Self {
@@ -246,7 +246,7 @@ impl UndoOutcome {
 
     pub fn report(&self) -> String {
         let moves = self.moves.iter().filter_map(|x| x.as_ref().ok());
-        let mut res = count_table("Reverted", "file", moves.map(|mv| mv.category.as_str()));
+        let mut res = count_table("Reverted", "item", moves.map(|mv| mv.category.as_str()));
 
         // Moves first: a move that could not be reverted is what leaves a
         // folder non-empty, so listing it first puts cause before effect.
@@ -254,7 +254,7 @@ impl UndoOutcome {
         let move_errors: Vec<_> = move_errors.map(|x| x.reason.report_label()).collect();
         if !move_errors.is_empty() {
             let move_errors = move_errors.iter().map(String::as_str);
-            let move_errors_table = count_table("Failed to revert", "file", move_errors);
+            let move_errors_table = count_table("Failed to revert", "item", move_errors);
             writeln!(res).expect("writing to a String cannot fail");
             write!(res, "{}", move_errors_table).expect("writing to a String cannot fail");
         }
