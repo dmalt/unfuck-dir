@@ -193,7 +193,6 @@ pub fn by_date(
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
-
     use crate::group::TYPE_TO_EXTS;
 
     #[test]
@@ -205,6 +204,39 @@ mod tests {
                     panic!("'{ext}' appears in both {prev} and {ftype}");
                 }
             }
+        }
+    }
+
+    mod by_type {
+        use std::fs;
+        use tempfile::tempdir;
+        use crate::group::by_type;
+
+        #[test]
+        fn our_folders_not_grouped() {
+            let dir = tempdir().unwrap();
+            let root = dir.path();
+            fs::create_dir(root.join("Documents")).unwrap();
+            fs::write(root.join("Documents/a.pdf"), "").unwrap();
+
+            let entries = fs::read_dir(root).unwrap().map(Result::unwrap);
+            let groups = by_type(entries);
+
+            assert!(groups.is_empty());
+        }
+
+        #[test]
+        fn other_folders_do_get_grouped() {
+            let dir = tempdir().unwrap();
+            let root = dir.path();
+            fs::create_dir(root.join("report")).unwrap();
+            fs::write(root.join("report/a.pdf"), "").unwrap();
+
+            let entries = fs::read_dir(root).unwrap().map(Result::unwrap);
+            let groups = by_type(entries);
+
+            let docs = groups.get("Documents").expect("report should get grouped as Documents");
+            assert_eq!(docs, &vec![root.join("report")]);
         }
     }
 }
