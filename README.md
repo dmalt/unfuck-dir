@@ -89,7 +89,12 @@ unfuck --undo --dry               # show what --undo would do
 ```
 
 Files that would collide at the destination are renamed rather than overwritten:
-`a.pdf`, `a__1.pdf`, `a__2.pdf`. Directories are left alone — only files move.
+`a.pdf`, `a__1.pdf`, `a__2.pdf`.
+
+With `--by type`, folders are sorted too: a folder where at least 90% of the files
+share one type moves into that category, and any other folder moves to `Other`.
+Category folders left by an earlier run (`Documents`, `Other`, …) stay where they
+are. With `--by date`, folders are left alone and only files move.
 
 ## Undo
 
