@@ -184,8 +184,8 @@ cargo login
 
 ### TODO
 
-- Don't move the partial downloads (`.part`, `.crdownload`)
-- Handle folders with the `by-date` option
-- Add the `show-last` option to inspect the last move
-- Add logging
-- Add sectons to the verbose report
+- [ ] Don't move the partial downloads (`.part`, `.crdownload`)
+- [ ] Handle folders with the `by-date` option
+- [ ] Add the `show-last` option to inspect the last move
+- [ ] Add logging
+- [ ] Add sectons to the verbose report
