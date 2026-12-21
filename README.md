@@ -189,3 +189,5 @@ cargo login
 - [ ] Add the `show-last` option to inspect the last move
 - [ ] Add logging
 - [ ] Add sectons to the verbose report
+- [ ] Running twice (i.e. the second run moves no files) shouldn't overwrite the
+      undo registry.
