@@ -102,8 +102,9 @@ Each real run records what it did under the OS state directory
 `~/.local/state/unfuck` on Linux and the BSDs). `--undo` moves the files back and
 removes the folders it created.
 
-Only the most recent run is recorded, so sorting twice makes the first run
-unrecoverable.
+> [!IMPORTANT]
+> `unfuck` records only the most recent run, so running it twice makes the first run
+> unrecoverable.
 
 The record is a **to-do list of what remains to be reversed**, not a log of what
 happened. An entry leaves the list only when it has actually been reversed, so a
