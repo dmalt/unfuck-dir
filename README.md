@@ -191,3 +191,4 @@ cargo login
 - [ ] Add sectons to the verbose report
 - [ ] Running twice (i.e. the second run moves no files) shouldn't overwrite the
       undo registry.
+- [ ] Dotfiles shouldn't affect the folders classification.
