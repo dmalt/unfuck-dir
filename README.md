@@ -9,10 +9,9 @@
  / |___|             _.-[_]-(@)-._  %            ((()))
    /   \        __.-~[#]~{}~@~[_]~-.__           @@@###
 
-A magic spell for the darkest corners of the filesystem.
 ```
 
-Organizes 'Downloads' and other file graveyards:
+Organizer for 'Downloads' and other file graveyards.
 
 ```console
 $ ls ~/Downloads

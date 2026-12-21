@@ -2,7 +2,7 @@
 name = "unfuck-dir"
 version = "0.2.6"
 edition = "2024"
-description = "Organizes 'Downloads' and other file graveyards."
+description = "Organizer for 'Downloads' and other file graveyards."
 license = "MIT"
 readme = "README.md"
 categories = ["command-line-utilities"]
