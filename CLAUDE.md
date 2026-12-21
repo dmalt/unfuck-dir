@@ -159,7 +159,7 @@ shortens `$HOME` to `~` and quotes the result. Do not print a `PathBuf` with
 ### Important Notes
 
 - **Folders in `by_type`**: `get_dir_type` counts file types recursively and
-  returns the top type if it holds at least `DIR_TYPE_THRESH` (0.9) of the files.
+  returns the top type if it holds at least `DIR_TYPE_THRESH` (0.7) of the files.
   A mixed, empty or unreadable folder gets `None`, and `by_type` sends it to
   `Other`. `by_date` still skips folders.
 - **`DIR_TYPE_THRESH` must stay above 0.5**, which an inline `const { assert!(..) }`

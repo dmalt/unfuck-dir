@@ -80,7 +80,7 @@ static EXT_TO_TYPE: sync::LazyLock<HashMap<&str, &str>> = sync::LazyLock::new(||
 });
 
 const UNKNOWN_FILE_TYPE: &str = "Other";
-const DIR_TYPE_THRESH: f32 = 0.8;
+const DIR_TYPE_THRESH: f32 = 0.7;
 
 fn get_file_type(path: &path::Path) -> Option<String> {
     let ext = path
