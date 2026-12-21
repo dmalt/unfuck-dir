@@ -242,5 +242,10 @@ mod tests {
                 .expect("report should get grouped as Documents");
             assert_eq!(docs, &vec![root.join("report")]);
         }
+
+        #[test]
+        fn partial_downloads_shouldnt_move() {
+
+        }
     }
 }
