@@ -159,6 +159,11 @@ Instead, the release is generated manually:
    ./release.sh
    ```
 
+   The script first runs `cargo publish`, which uploads the crate to crates.io.
+   A published version is permanent: it can be yanked but never replaced or
+   deleted, so a mistake means bumping to the next version. Then it builds the
+   macOS and Linux binaries and creates the GitHub release from the tag.
+
 #### Build setup
 
 Run once to add the targets:
@@ -166,6 +171,13 @@ Run once to add the targets:
 ```sh
 rustup target add x86_64-apple-darwin
 rustup target add x86_64-unknown-linux-musl
+```
+
+and to authorise `cargo publish` with an API token from
+<https://crates.io/settings/tokens>:
+
+```sh
+cargo login
 ```
 
 `CLAUDE.md` documents the internal design and the reasoning behind it.
@@ -177,4 +189,3 @@ rustup target add x86_64-unknown-linux-musl
 - Add the `show-last` option to inspect the last move
 - Add logging
 - Add sectons to the verbose report
-
