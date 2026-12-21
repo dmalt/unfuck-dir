@@ -7,7 +7,7 @@ const TYPE_TO_EXTS: &[(&str, &[&str])] = &[
         "Images",
         &[
             "jpg", "jpeg", "png", "gif", "bmp", "tif", "tiff", "webp", "avif", "heic", "heif",
-            "svg", "ico", "psd", "ai", "eps", "dng", "cr2", "nef", "arw", "raw",
+            "svg", "ico", "psd", "ai", "eps", "dng", "cr2", "nef", "arw", "raw", "xmp", "aae",
         ],
     ),
     (
@@ -18,7 +18,7 @@ const TYPE_TO_EXTS: &[(&str, &[&str])] = &[
         "Documents",
         &[
             "txt", "rtf", "md", "pdf", "doc", "docx", "odt", "pages", "tex", "html", "htm", "xls",
-            "xlsx", "ods", "numbers", "ppt", "pptx", "odp", "keynote",
+            "xlsx", "ods", "numbers", "ppt", "pptx", "odp", "key",
         ],
     ),
     (
@@ -40,6 +40,7 @@ const TYPE_TO_EXTS: &[(&str, &[&str])] = &[
             "py", "ipynb", "sh", "bash", "zsh", "fish", "go", "rs", "lua", "c", "h", "cpp", "hpp",
             "cc", "java", "kt", "swift", "rb", "php", "pl", "r", "sql", "js", "mjs", "cjs", "ts",
             "tsx", "jsx", "css", "scss", "hs", "ex", "exs", "zig", "vim", "el", "patch", "diff",
+            "ncu-rep",
         ],
     ),
     (
@@ -50,11 +51,12 @@ const TYPE_TO_EXTS: &[(&str, &[&str])] = &[
     ),
     ("Fonts", &["ttf", "otf", "ttc", "woff", "woff2"]),
     ("Keyboard Layouts", &["uf2", "keymap"]),
-    ("Tracks", &["gpx", "tcx", "fit", "kml", "kmz"]),
+    ("GPS_Tracks", &["gpx", "tcx", "fit", "kml", "kmz"]),
     (
         "Videos",
         &[
-            "mp4", "m4v", "mkv", "avi", "mov", "webm", "wmv", "flv", "mpg", "mpeg", "3gp",
+            "mp4", "m4v", "mkv", "avi", "mov", "webm", "wmv", "flv", "mpg", "mpeg", "3gp", "srt",
+            "vtt", "ass",
         ],
     ),
     ("Torrents", &["torrent"]),
@@ -62,7 +64,7 @@ const TYPE_TO_EXTS: &[(&str, &[&str])] = &[
         "Music",
         &[
             "mp3", "m4a", "aac", "flac", "alac", "wav", "aiff", "aif", "ogg", "opus", "wma", "mid",
-            "midi",
+            "midi", "cue", "m3u", "dff",
         ],
     ),
 ];
@@ -78,7 +80,7 @@ static EXT_TO_TYPE: sync::LazyLock<HashMap<&str, &str>> = sync::LazyLock::new(||
 });
 
 const UNKNOWN_FILE_TYPE: &str = "Other";
-const DIR_TYPE_THRESH: f32 = 0.9;
+const DIR_TYPE_THRESH: f32 = 0.8;
 
 fn get_file_type(path: &path::Path) -> Option<String> {
     let ext = path
@@ -192,8 +194,8 @@ pub fn by_date(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
     use crate::group::TYPE_TO_EXTS;
+    use std::collections::HashMap;
 
     #[test]
     fn no_ext_appears_in_two_categories() {
@@ -208,9 +210,9 @@ mod tests {
     }
 
     mod by_type {
+        use crate::group::by_type;
         use std::fs;
         use tempfile::tempdir;
-        use crate::group::by_type;
 
         #[test]
         fn our_folders_not_grouped() {
@@ -235,7 +237,9 @@ mod tests {
             let entries = fs::read_dir(root).unwrap().map(Result::unwrap);
             let groups = by_type(entries);
 
-            let docs = groups.get("Documents").expect("report should get grouped as Documents");
+            let docs = groups
+                .get("Documents")
+                .expect("report should get grouped as Documents");
             assert_eq!(docs, &vec![root.join("report")]);
         }
     }
